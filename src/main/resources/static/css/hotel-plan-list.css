@@ -1,0 +1,81 @@
+body {
+  font-family: 'Arial', sans-serif;
+  background-color: #fff;
+  text-align: center;
+  margin: 0;
+  padding-bottom: 80px; /* 下固定ボタンの分だけ余白確保 */
+}
+
+/* タイトル */
+h1 {
+  margin-top: 30px;
+  font-size: 1.8rem;
+  font-weight: bold;
+}
+
+/* プラン一覧 */
+.plan-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin: 20px auto;
+  max-height: none;
+  overflow: visible;
+  width: 600px; /* 幅を広げる */
+}
+
+/* 各カード */
+.plan-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #f0f0f0;
+  padding: 15px 20px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  width: 100%;
+}
+
+/* ボタン */
+.btn {
+  display: inline-block;
+  padding: 12px 30px;
+  margin: 10px 15px;
+  font-size: 1.1rem;
+  border: 1px solid #aaa;
+  border-radius: 10px;
+  background-color: #f9f9f9;
+  cursor: pointer;
+  text-decoration: none;
+  color: #000;
+}
+
+.btn:hover {
+  background-color: #eee;
+}
+
+/* 下固定のボタンエリア */
+.fixed-buttons {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  padding: 15px;
+  background-color: #fff;
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.1);
+  z-index: 10;
+}
+
+/* ログアウトボタンを右上に配置 */
+.logout-btn {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  padding: 5px 15px;
+  font-size: 0.9rem;
+}

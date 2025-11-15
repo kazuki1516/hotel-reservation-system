@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(ホテルプラン検索)}"></head>
+
+<body>
+    <div th:replace="~{layout :: header}"></div>
+    <h1>ホテルプラン検索</h1>
+    <form th:action="@{/list}" th:object="${searchForm}" method="get">
+        <label for="keyword">ホテル名/プラン名：</label>
+        <input id="keyword" type="text" th:field="*{keyword}"></br>
+        <label for="prefectures">都道府県：</label>
+        <select id="prefectures" th:field="*{prefectureId}">
+            <option value="">すべて</option>
+            <option th:each="p : ${prefectures}" th:value="${p.prefectureId}" th:text="${p.prefectureName}"></option>
+        </select></br>
+        <label for="numberOfGuests">宿泊人数：</label>
+        <select id="numberOfGuests" th:field="*{numberOfGuests}" required>
+            <option th:each="i : ${#numbers.sequence(1, 50)}" th:value="${i}" th:text="${i}">
+            </option>
+        </select>
+
+        <div class="mb-3">
+            <div th:if="${error}" class="invalid-feedback">
+                <span th:text="${error}"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="checkInDate">チェックイン：</label>
+            <input type="date" id="checkInDate" name="checkInDate" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="checkOutDate">チェックアウト：</label>
+            <input type="date" id="checkOutDate" name="checkOutDate" required>
+        </div>
+
+        <button type="submit">検索</button>
+    </form>
+
+    <div th:replace="~{layout :: footer}"></div>
+
+    <script>
+        const checkIn = document.getElementById("checkInDate");
+        const checkOut = document.getElementById("checkOutDate");
+
+        // チェックインを翌日以降に制限
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(today.getDate() + 1);
+        checkIn.min = tomorrow.toISOString().split("T")[0];
+
+        // チェックイン日が変更されたらチェックアウト日を制限
+        checkIn.addEventListener("change", function () {
+            const checkInDate = new Date(this.value);
+            const nextDay = new Date(checkInDate);
+            nextDay.setDate(checkInDate.getDate() + 1);
+            checkOut.min = nextDay.toISOString().split("T")[0];
+
+            if (new Date(checkOut.value) <= checkInDate) {
+                checkOut.value = "";
+            }
+        });
+    </script>
+    </form>
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+
+</html>

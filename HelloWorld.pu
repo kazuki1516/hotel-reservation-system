@@ -1,0 +1,80 @@
+@startuml name
+autonumber
+actor ユーザー as User
+boundary 予約情報入力画面 as Input
+boundary 予約確認画面 as Confirm
+boundary 予約確定画面 as Complete
+
+control ReservationController as RC
+control ReservationService as RS
+
+' 永続化レイヤ（分割のまま）
+collections PlanRepository as PlanRepo
+collections ReservationRepository as ResRepo
+
+' 検索系（MyBatis）
+control PlanMapper as PlanMapper
+control ReservationMapper as ResMapper
+
+database DB
+
+' --- 前段：プラン検索（参考：任意） ---
+opt 前段：プラン検索（参考）
+  User -> RC: GET /list?keyword=&pref=
+  RC -> PlanMapper: searchPlans(keyword, prefectureCode)
+  PlanMapper -> DB: SELECT ... (plans JOIN hotels) WHERE ...
+  DB --> PlanMapper: List&lt;HotelPlan&gt;
+  PlanMapper --> RC: List&lt;HotelPlan&gt;
+  RC --> User: 検索結果一覧
+end
+
+' --- 入力画面表示 ---
+User -> RC: GET /reservations/input?planId
+RC -> PlanRepo: findById(planId)
+PlanRepo --> RC: Plan
+RC --> Input: reservation-input（modelにplan）
+
+' --- 予約内容の確認 ---
+User -> RC: POST /reservations/confirm(form)
+RC -> RC: @Valid / 日付前後チェック
+alt 入力エラー
+  RC --> Input: reservation-input（エラー表示）
+else 入力OK
+  RC -> RS: isAvailableRange(planId, checkIn, checkOut)
+  RS -> ResMapper: countOverlapping(planId, checkIn, checkOut)
+  note right of ResMapper
+    半開区間 [check_in, check_out) で重複確認
+    SQL:
+    SELECT COUNT(*)
+    FROM reservations
+    WHERE plan_id = #{planId}
+    AND check_in_date  &lt; #{checkOutDate}
+    AND check_out_date &gt; #{checkInDate};
+  end note
+  ResMapper -> DB: 上記SQL
+  DB --> ResMapper: overlapCnt
+  ResMapper --> RS: overlapCnt
+  alt 既存予約あり（overlapCnt &gt;= 1）
+    RS --> RC: false（予約不可）
+    RC --> Input: 「選択した日程は満室です」
+  else 予約可能（overlapCnt = 0）
+    RS --> RC: true（予約可）
+    RC -> PlanRepo: findById(planId)（念のため再取得）
+    PlanRepo --> RC: Plan
+    RC --> Confirm: reservation-confirm（form/金額/plan）
+  end
+end
+
+' --- 予約確定 ---
+User -> RC: POST /reservations/complete(form)
+RC -> PlanRepo: findById(planId)（改ざん対策）
+PlanRepo --> RC: Plan
+RC -> RS: calcTotalPrice(plan, form)
+RS --> RC: totalPrice
+RC -> ResRepo: save(Reservation)
+ResRepo -> DB: INSERT INTO reservations ...
+DB --> ResRepo: reservation_id
+ResRepo --> RC: Reservation(id)
+RC --> Complete: reservation-complete（予約番号）
+Complete --> User: 完了
+@enduml

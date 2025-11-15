@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(ホテルプラン一覧)}"></head>
+
+<body>
+    <div th:replace="~{layout :: header}"></div>
+    <h1>ホテルプラン一覧</h1>
+
+    <div th:if="${none}">
+        <p th:text="${none}" class="w-50 mx-auto"></p>
+    </div>
+
+    <div th:if="${plans}" th:each="plan : ${plans}">
+        <form th:action="@{/reservation}" th:object="${searchForm}" method="get">
+            <img th:src="@{${plan.imagePass}}" alt="ホテル写真" class="hotel-image" style="width:200px; height:auto;"/>
+            <h3 th:text="${plan.hotelName} + '（' + ${plan.planName} + '）'"></h3>
+
+            <p>アクセス: <span th:text="${plan.access}"></span></p>
+            <p>部屋タイプ: <span th:text="${plan.roomType}"></span></p>
+            <p>人数: <span th:text="${plan.capacity}"></span></p>
+            <p>食事: <span th:text="${plan.mealType}"></span></p>
+            <p>料金: <span th:text="${plan.price}"></span> 円（税込）/人</p>
+            <button type="submit">予約</button>
+
+            <input type="hidden" name="planId" th:value="${plan.planId}" />
+            <input type="hidden" name="checkInDate" th:value="*{checkInDate}" />
+            <input type="hidden" name="checkOutDate" th:value="*{checkOutDate}" />
+            <input type="hidden" name="keyword" th:value="*{keyword}" />
+            <input type="hidden" name="prefectureId" th:value="*{prefectureId}" />
+            <input type="hidden" name="capacity" th:value="${plan.capacity}" />
+            <input type="hidden" name="price" th:value="${plan.price}" />
+        </form>
+    </div>
+
+    <a th:href="@{/search}">プラン検索画面に戻る</a>
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+
+</html>

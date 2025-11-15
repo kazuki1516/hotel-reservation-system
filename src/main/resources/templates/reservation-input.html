@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{layout :: head(予約情報入力)}"></head>
+
+<body>
+  <div th:replace="~{layout :: header}"></div>
+
+  <h1 class="title">予約情報入力</h1>
+
+  <!-- 中央寄せ用のラッパ -->
+  <div class="form-wrapper">
+    <form th:action="@{/reservation/confirm}" th:object="${reservationForm}" method="post">
+      <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+      <input type="hidden" name="planId" th:value="*{planId}" />
+      <input type="hidden" name="checkInDate" th:value="*{checkInDate}" />
+      <input type="hidden" name="checkOutDate" th:value="*{checkOutDate}" />
+      <input type="hidden" name="keyword" th:value="${keyword}" />
+      <input type="hidden" name="prefectureId" th:value="${prefectureId}" />
+      <input type="hidden" th:field="*{totalPrice}" id="totalPriceHidden">
+      <input type="hidden" name="capacity" th:value="${plan.capacity}" />
+      <input type="hidden" name="unitPrice" th:value="${plan.price}" />
+
+      <table class="form-table">
+        <!-- フリガナ（セイ） -->
+        <tr>
+          <th><label for="last-kana">フリガナ（セイ）</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <input id="last-kana" type="text" th:field="*{lastKana}" pattern="^[ァ-ヺーヶ・　\s]+$"
+                oninput="validateKana(this)">
+              <span class="hint">（全角カタカナ）</span>
+            </div>
+          </td>
+        </tr>
+
+        <!-- フリガナ（メイ） -->
+        <tr>
+          <th><label for="first-kana">フリガナ（メイ）</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <input id="first-kana" type="text" th:field="*{firstKana}" pattern="^[ァ-ヺーヶ・　\s]+$"
+                oninput="validateKana(this)">
+              <span class="hint">（全角カタカナ）</span>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 名前（姓） -->
+        <tr>
+          <th><label for="last-name">名前（姓）</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <input id="last-name" type="text" th:field="*{lastName}" pattern="^[^\x00-\x7F\uFF61-\uFF9F]+$"
+                oninput="validateZenkaku(this)">
+            </div>
+          </td>
+        </tr>
+
+        <!-- 名前（名） -->
+        <tr>
+          <th><label for="first-name">名前（名）</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <input id="first-name" type="text" th:field="*{firstName}" pattern="^[^\x00-\x7F\uFF61-\uFF9F]+$"
+                oninput="validateZenkaku(this)">
+            </div>
+          </td>
+        </tr>
+
+        <!-- 電話番号 -->
+        <tr>
+          <th><label for="phone">電話番号</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <input id="phone" type="text" th:field="*{phone}" inputmode="numeric" maxlength="11"
+                oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="09012345678" required>
+              <span class="hint">（ハイフンなし）</span>
+            </div>
+          </td>
+        </tr>
+
+        <!-- 郵便番号 -->
+        <tr>
+          <th><label for="zip-first3">郵便番号</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <span class="zip-mark">〒</span>
+              <input id="zip-first3" type="text" th:field="*{zipFirst3}" inputmode="numeric" maxlength="3"
+                pattern="\d{3}" style="width:4.5em"> -
+              <input id="zip-last4" type="text" th:field="*{zipLast4}" inputmode="numeric" maxlength="4" pattern="\d{4}"
+                style="width:5.5em">
+            </div>
+          </td>
+        </tr>
+
+        <!-- 住所 -->
+        <tr>
+          <th><label for="address">住所</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <textarea id="address" th:field="*{address}" maxlength="300" rows="3"
+                oninput="validateZenkakuTextarea(this)"></textarea>
+              <span class="hint">（全角のみ）</span>
+            </div>
+          </td>
+        </tr>
+
+        <tr>
+          <th><label for="guests">宿泊人数</label></th>
+          <td>
+            <div class="field">
+              <span class="req-badge">必須</span>
+              <select id="guests" th:field="*{guests}" th:with="cap=${plan.capacity} ?: 1" required>
+                <option th:each="i : ${#numbers.sequence(1, cap)}" th:value="${i}" th:text="${i}">1</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+
+      </table>
+
+      <!-- ボタンを中央に -->
+      <div class="form-actions">
+        <a class="link-simple"
+          th:href="@{/list(keyword=${keyword}, prefectureId=${prefectureId}, checkInDate=*{checkInDate}, checkOutDate=*{checkOutDate})}">
+          検索結果画面に戻る
+        </a>
+        <button type="submit">確定する</button>
+      </div>
+
+    </form>
+  </div>
+
+  <style>
+    .title {
+      text-align: center;
+      margin: 1rem 0;
+    }
+
+    .form-wrapper {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .form-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .form-table th,
+    .form-table td {
+      padding: 10px 8px;
+      vertical-align: middle;
+    }
+
+    .form-table th {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .form-table input[type="text"],
+    .form-table textarea,
+    .form-table select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .field {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hint {
+      color: #6b7280;
+      font-size: .9em;
+      white-space: nowrap;
+    }
+
+    .req {
+      color: #e11d48;
+      margin-left: .25em;
+      font-size: .85em;
+    }
+
+    /* 既存 .actions を置き換え */
+    .form-actions {
+      display: flex;
+      flex-direction: column;
+      /* ← 縦並びに */
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      /* 縦の間隔 */
+      margin-top: 16px;
+    }
+
+    /* 追加: 宿泊人数プルダウンだけ幅を広げない */
+    #guests {
+      width: auto;
+      /* 内容に応じた幅 */
+      min-width: 5em;
+      /* これくらいあると数字が見やすい */
+      display: inline-block;
+    }
+
+    /* （念のため）a.btn が横いっぱいに伸びないように */
+    .actions .btn {
+      width: auto;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #111827;
+      background: #fff;
+    }
+
+    .btn.primary {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .btn:hover {
+      filter: brightness(0.98);
+    }
+
+    /* 必須はただの赤字テキストに */
+    .req-badge {
+      background: none;
+      color: #e11d48;
+      /* 赤 */
+      padding: 0;
+      border-radius: 0;
+      font-weight: 600;
+      /* お好みで normal にしてOK */
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .zip-mark {
+      margin-right: 6px;
+      color: #111827;
+      /* お好みで #6b7280 などに */
+      font-weight: 600;
+      /* 細めが良ければ外してOK */
+    }
+
+    .link-simple {
+      color: #2563eb;
+      text-decoration: underline;
+      background: transparent;
+      border: none;
+      padding: 0;
+    }
+
+    .link-simple:hover {
+      opacity: .9;
+    }
+  </style>
+
+  <script>
+    const unitPrice = Number(document.querySelector('input[name="unitPrice"]')?.value || 0);
+    const ci = document.querySelector('input[name="checkInDate"]')?.value;
+    const co = document.querySelector('input[name="checkOutDate"]')?.value;
+
+    function countNights(ci, co) {
+      if (!ci || !co) return 1;
+      const d1 = new Date(`${ci}T00:00:00`);
+      const d2 = new Date(`${co}T00:00:00`);
+      const n = Math.round((d2 - d1) / 86400000);
+      return Number.isFinite(n) && n > 0 ? n : 1;
+    }
+    const nights = countNights(ci, co);
+
+    const guestsSel = document.getElementById('guests');
+    const totalText = document.getElementById('totalPriceText');
+    const hidden = document.getElementById('totalPriceHidden');
+
+    function formatJPY(n) { return new Intl.NumberFormat('ja-JP').format(n); }
+    function calcAndRender() {
+      const g = parseInt(guestsSel?.value, 10) || 1;
+      const total = unitPrice * nights * g;
+      if (totalText) totalText.textContent = `${formatJPY(total)} 円`;
+      if (hidden) hidden.value = total;
+    }
+    calcAndRender();
+    guestsSel?.addEventListener('change', calcAndRender);
+
+    function validateZenkakuTextarea(el) {
+      const hasHankaku = /[ -~\uFF61-\uFF9F]/.test(el.value);
+      el.setCustomValidity(hasHankaku ? '指定された形式ではありません。' : '');
+    }
+  </script>
+
+  <div th:replace="~{layout :: footer}"></div>
+</body>
+
+</html>

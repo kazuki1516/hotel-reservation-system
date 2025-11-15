@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head th:replace="~{layout :: head(新規登録)}"></head>
+
+<body>
+    <div th:replace="~{layout :: header}"></div>
+    <!-- ログインエラー -->
+    <div th:if="${param.error}" style="color:red">
+        パスワードが一致しません。
+    </div>
+    <div th:if="${error_email_already_exist}">
+        すでにそのメールアドレスは登録されています。
+    </div>
+    <h1>新規登録</h1>
+
+    <!-- 登録フォーム -->
+    <form method="post" th:action="@{/register}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+        <label>
+            メールアドレス:
+            <input type="email" name="email" required>
+        </label>
+        <br>
+        <label>
+            パスワード:
+            <input type="password" name="password" required>
+        </label>
+        <br>
+        <button type="submit">登録</button>
+    </form>
+
+    <p><a href="/login">ログインページに戻る</a></p>
+    <div th:replace="~{layout :: footer}"></div>
+</body>
+
+</html>

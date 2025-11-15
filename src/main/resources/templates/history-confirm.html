@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{layout :: head(予約キャンセル確定)}"></head>
+<body>
+  <div th:replace="~{layout :: header}"></div>
+  <h1>予約完了</h1>
+  <p>ご予約を受け付けました。</p>
+  <p>ご予約内容をご確認ください。</p>
+  <a th:href="@{/search}">メインメニューに戻る</a>
+  <div th:replace="~{layout :: footer}"></div>
+</body>
+</html>
